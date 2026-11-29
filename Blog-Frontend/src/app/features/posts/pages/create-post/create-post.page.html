@@ -1,0 +1,53 @@
+<section class="container page-shell writer">
+  <div class="writer-top">
+    <div class="page-header">
+      <h1>Create post</h1>
+      <p>Write your story, add images, then save a draft or publish.</p>
+    </div>
+    <a routerLink="/posts/mine" class="btn btn-ghost btn-sm back-link">My posts</a>
+  </div>
+
+  @if (loadingTaxonomy()) {
+    <app-loading-spinner label="Loading editor" [block]="true" />
+  } @else {
+    <div class="writer-shell">
+      <div class="editor-panel surface-card">
+        <app-post-editor
+          [categories]="categories()"
+          [tags]="tags()"
+          [submitting]="submitting()"
+          [uploadInline]="uploadInline"
+          [uploadCover]="uploadCover"
+          [clearCoverRequest]="clearCover"
+          [assignCover]="assignCover"
+        />
+      </div>
+
+      <div class="action-bar surface-card">
+        <div class="action-copy">
+          <p class="action-title">Ready to share?</p>
+          <p class="action-hint">Drafts stay private. Publish makes the post visible on Home.</p>
+        </div>
+        <div class="action-buttons">
+          <a routerLink="/posts/mine" class="btn btn-ghost">Cancel</a>
+          <button
+            type="button"
+            class="btn btn-secondary"
+            [disabled]="submitting()"
+            (click)="saveDraft()"
+          >
+            {{ draftLabel() }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-primary"
+            [disabled]="submitting()"
+            (click)="publish()"
+          >
+            {{ publishLabel() }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</section>

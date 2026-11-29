@@ -1,0 +1,120 @@
+:root {
+  /* Brand — editorial ink + teal (not purple) */
+  --bs-color-primary: #0f766e;
+  --bs-color-primary-hover: #0d9488;
+  --bs-color-primary-soft: #ccfbf1;
+  --bs-color-accent: #5eead4;
+
+  /* Surfaces */
+  --bs-color-bg: #f4f7f6;
+  --bs-color-surface: #ffffff;
+  --bs-color-surface-elevated: #ffffff;
+  --bs-color-border: #d9e2df;
+  --bs-color-border-strong: #b7c7c2;
+
+  /* Text */
+  --bs-color-text: #14201d;
+  --bs-color-text-muted: #5b6b66;
+  --bs-color-text-inverse: #f8fffd;
+
+  /* Feedback */
+  --bs-color-success: #047857;
+  --bs-color-success-soft: #ecfdf5;
+  --bs-color-warning: #b45309;
+  --bs-color-warning-soft: #fffbeb;
+  --bs-color-danger: #b91c1c;
+  --bs-color-danger-soft: #fef2f2;
+  --bs-color-info: #0369a1;
+  --bs-color-info-soft: #e0f2fe;
+
+  /* Atmosphere */
+  --bs-glow-a: color-mix(in srgb, var(--bs-color-primary) 14%, transparent);
+  --bs-glow-b: color-mix(in srgb, var(--bs-color-accent) 18%, transparent);
+
+  /* Typography */
+  --bs-font-sans: 'Manrope', 'Segoe UI', sans-serif;
+  --bs-font-display: 'Fraunces', Georgia, serif;
+  --bs-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --bs-text-xs: 0.75rem;
+  --bs-text-sm: 0.875rem;
+  --bs-text-md: 1rem;
+  --bs-text-lg: 1.125rem;
+  --bs-text-xl: 1.375rem;
+  --bs-text-2xl: 1.75rem;
+  --bs-text-3xl: 2.25rem;
+  --bs-text-4xl: 2.85rem;
+
+  --bs-leading-tight: 1.2;
+  --bs-leading-normal: 1.55;
+  --bs-leading-relaxed: 1.7;
+
+  /* 4/8 spacing scale */
+  --bs-space-1: 0.25rem;
+  --bs-space-2: 0.5rem;
+  --bs-space-3: 0.75rem;
+  --bs-space-4: 1rem;
+  --bs-space-5: 1.5rem;
+  --bs-space-6: 2rem;
+  --bs-space-7: 3rem;
+  --bs-space-8: 4rem;
+
+  /* Radii & shadows */
+  --bs-radius-sm: 0.4rem;
+  --bs-radius-md: 0.7rem;
+  --bs-radius-lg: 1rem;
+  --bs-radius-full: 999px;
+
+  --bs-shadow-sm: 0 1px 2px rgba(20, 32, 29, 0.05);
+  --bs-shadow-md: 0 10px 28px rgba(20, 32, 29, 0.08);
+  --bs-shadow-lg: 0 18px 48px rgba(20, 32, 29, 0.12);
+
+  --bs-container: 70rem;
+  --bs-measure: 42rem;
+  --bs-gutter: 1.25rem;
+  --bs-header-height: 4rem;
+  --bs-section-gap: clamp(1.5rem, 3vw, 2.25rem);
+  --bs-card-pad: clamp(1.1rem, 2vw, 1.4rem);
+  --bs-transition: 160ms ease;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --bs-gutter: 1.75rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --bs-gutter: 2rem;
+  }
+}
+
+[data-theme='dark'] {
+  --bs-color-primary: #5eead4;
+  --bs-color-primary-hover: #99f6e4;
+  --bs-color-primary-soft: #134e4a;
+  --bs-color-accent: #0f766e;
+
+  --bs-color-bg: #0b1210;
+  --bs-color-surface: #121a18;
+  --bs-color-surface-elevated: #18221f;
+  --bs-color-border: #24322e;
+  --bs-color-border-strong: #355049;
+
+  --bs-color-text: #e7efec;
+  --bs-color-text-muted: #9ab5af;
+  --bs-color-text-inverse: #06201c;
+
+  --bs-color-success-soft: #052e1c;
+  --bs-color-warning-soft: #2a1705;
+  --bs-color-danger-soft: #2f0b0b;
+  --bs-color-info-soft: #082f49;
+
+  --bs-glow-a: color-mix(in srgb, var(--bs-color-primary) 12%, transparent);
+  --bs-glow-b: color-mix(in srgb, var(--bs-color-accent) 16%, transparent);
+
+  --bs-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --bs-shadow-md: 0 10px 28px rgba(0, 0, 0, 0.4);
+  --bs-shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.5);
+}

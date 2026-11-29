@@ -1,0 +1,67 @@
+<section class="container page-shell auth-shell">
+  <article class="surface-card auth-card">
+    <div class="page-header">
+      <h1>Welcome back</h1>
+      <p>Sign in to write, comment, and manage your posts.</p>
+    </div>
+
+    <form class="form-stack" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <div class="form-field">
+        <label class="form-label" for="login-email">Email</label>
+        <input
+          id="login-email"
+          class="form-control"
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+          [class.is-invalid]="email.touched && email.invalid"
+        />
+        @if (email.touched && email.hasError('required')) {
+          <p class="form-error">Email is required.</p>
+        } @else if (email.touched && email.hasError('email')) {
+          <p class="form-error">Enter a valid email address.</p>
+        }
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="login-password">Password</label>
+        <div class="input-with-action">
+          <input
+            id="login-password"
+            class="form-control"
+            [attr.type]="showPassword() ? 'text' : 'password'"
+            formControlName="password"
+            autocomplete="current-password"
+            [class.is-invalid]="password.touched && password.invalid"
+          />
+          <button
+            type="button"
+            class="password-toggle"
+            [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+            [attr.aria-pressed]="showPassword()"
+            (mousedown)="$event.preventDefault()"
+            (click)="togglePassword()"
+          >
+            <lucide-icon [img]="showPassword() ? eyeOffIcon : eyeIcon" [size]="18" aria-hidden="true" />
+          </button>
+        </div>
+        @if (password.touched && password.hasError('required')) {
+          <p class="form-error">Password is required.</p>
+        }
+      </div>
+
+      <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+        @if (submitting()) {
+          <app-loading-spinner label="Signing in" />
+        } @else {
+          Sign in
+        }
+      </button>
+    </form>
+
+    <p class="switch">
+      New to BlogSphere?
+      <a routerLink="/auth/register">Create an account</a>
+    </p>
+  </article>
+</section>

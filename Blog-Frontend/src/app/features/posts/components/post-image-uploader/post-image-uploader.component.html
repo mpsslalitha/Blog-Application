@@ -1,0 +1,151 @@
+<section class="images" aria-labelledby="post-images-heading" [attr.aria-busy]="uploading()">
+  <header class="head">
+    <div>
+      <h2 id="post-images-heading">Images</h2>
+      <p>JPEG, PNG, or WebP. Up to 5 MB each. Select as many as you need.</p>
+    </div>
+  </header>
+
+  @if (loadError()) {
+    <div class="banner" role="alert">
+      <p>{{ loadError() }}</p>
+      <button type="button" class="btn btn-secondary btn-sm" (click)="reload()">Try again</button>
+    </div>
+  }
+
+  @if (loadingExisting()) {
+    <app-loading-spinner label="Loading images" />
+  }
+
+  <label
+    class="dropzone"
+    [class.dragging]="dragging()"
+    [class.locked]="interactionLocked()"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave($event)"
+    (drop)="onDrop($event)"
+  >
+    <input
+      type="file"
+      accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+      multiple
+      [disabled]="interactionLocked()"
+      (change)="onPick($event)"
+    />
+    <span class="drop-icon" aria-hidden="true">
+      <lucide-icon [img]="addIcon" [size]="22" />
+    </span>
+    <span class="drop-title">Add images</span>
+    <span class="drop-hint">Drop files here, or click to browse</span>
+  </label>
+
+  @if (errors().length) {
+    <ul class="banner errors" role="alert">
+      @for (error of errors(); track $index) {
+        <li>{{ error }}</li>
+      }
+    </ul>
+  }
+
+  @if (pending().length) {
+    <div class="group">
+      <div class="group-head">
+        <h3>Ready to upload</h3>
+        <p>{{ pending().length }} selected</p>
+      </div>
+      @if (pendingHint()) {
+        <p class="form-hint">{{ pendingHint() }}</p>
+      }
+      <ul class="grid">
+        @for (item of pending(); track item.id) {
+          <li class="tile" [class.busy]="uploading()">
+            <img [src]="item.previewUrl" [alt]="'Preview of ' + item.file.name" />
+            <span class="flag">Preview</span>
+            <span class="shade">
+              <span class="name">{{ item.file.name }}</span>
+              <span class="size">{{ formatSize(item.file.size) }}</span>
+            </span>
+            @if (uploading()) {
+              <span class="tile-busy" role="status" [attr.aria-label]="'Uploading ' + item.file.name">
+                <span class="mini-spinner" aria-hidden="true"></span>
+              </span>
+            } @else {
+              <button
+                type="button"
+                class="icon-hit"
+                [attr.aria-label]="'Remove ' + item.file.name"
+                (click)="removePending(item.id)"
+              >
+                <lucide-icon [img]="removeIcon" [size]="14" aria-hidden="true" />
+              </button>
+            }
+          </li>
+        }
+      </ul>
+
+      @if (uploading()) {
+        <p class="status" role="status">{{ progressLabel() }}</p>
+      } @else if (postId() != null) {
+        <div class="group-actions">
+          <button type="button" class="btn btn-primary btn-sm" (click)="startUpload()">
+            <lucide-icon [img]="uploadIcon" [size]="14" aria-hidden="true" />
+            {{ uploadLabel() }}
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" (click)="clearPending()">Clear</button>
+        </div>
+      }
+    </div>
+  }
+
+  @if (postId() != null && existing().length) {
+    <div class="group">
+      <div class="group-head">
+        <h3>Uploaded</h3>
+        <p>{{ existing().length }}</p>
+      </div>
+      <ul class="grid">
+        @for (image of existing(); track image.imageId) {
+          <li class="tile">
+            @if (isBroken(image.imageId)) {
+              <span class="fallback">{{ image.fileName }}</span>
+            } @else {
+              <img
+                [src]="imageSrc(image)"
+                [alt]="image.fileName"
+                (error)="markBroken(image.imageId)"
+              />
+            }
+            <span class="shade">
+              <span class="name">{{ image.fileName }}</span>
+              <span class="size">{{ formatSize(image.fileSize) }}</span>
+            </span>
+            <button
+              type="button"
+              class="icon-hit danger"
+              [disabled]="deletingId() === image.imageId || interactionLocked()"
+              [attr.aria-label]="'Delete ' + image.fileName"
+              (click)="requestDelete(image)"
+            >
+              @if (deletingId() === image.imageId) {
+                <span class="mini-spinner light" aria-hidden="true"></span>
+              } @else {
+                <lucide-icon [img]="deleteIcon" [size]="14" aria-hidden="true" />
+              }
+            </button>
+          </li>
+        }
+      </ul>
+    </div>
+  } @else if (postId() != null && !loadingExisting() && !loadError()) {
+    <p class="form-hint quiet">No images uploaded yet.</p>
+  }
+</section>
+
+<app-confirmation-dialog
+  [open]="confirmOpen()"
+  title="Delete image?"
+  [message]="confirmMessage()"
+  confirmLabel="Delete"
+  (confirm)="confirmDelete()"
+  (cancel)="cancelDelete()"
+/>

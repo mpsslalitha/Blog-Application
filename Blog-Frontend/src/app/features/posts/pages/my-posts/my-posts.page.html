@@ -1,0 +1,141 @@
+<section class="container page-shell stack-lg">
+  <div class="header-row">
+    <div class="page-header">
+      <h1>My posts</h1>
+      <p>Manage drafts and published stories from one place.</p>
+    </div>
+    <a routerLink="/posts/new" class="btn btn-primary">
+      <lucide-icon [img]="plusIcon" [size]="16" aria-hidden="true" />
+      New post
+    </a>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Filter posts by status">
+    <button
+      type="button"
+      class="tab"
+      role="tab"
+      [class.active]="activeTab() === 'ALL'"
+      [attr.aria-selected]="activeTab() === 'ALL'"
+      (click)="setTab('ALL')"
+    >
+      All ({{ posts().length }})
+    </button>
+    <button
+      type="button"
+      class="tab"
+      role="tab"
+      [class.active]="activeTab() === 'DRAFT'"
+      [attr.aria-selected]="activeTab() === 'DRAFT'"
+      (click)="setTab('DRAFT')"
+    >
+      Drafts ({{ draftCount() }})
+    </button>
+    <button
+      type="button"
+      class="tab"
+      role="tab"
+      [class.active]="activeTab() === 'PUBLISHED'"
+      [attr.aria-selected]="activeTab() === 'PUBLISHED'"
+      (click)="setTab('PUBLISHED')"
+    >
+      Published ({{ publishedCount() }})
+    </button>
+  </div>
+
+  @if (loading()) {
+    <app-loading-spinner label="Loading your posts" [block]="true" />
+  } @else if (errorMessage()) {
+    <app-error-state
+      title="Couldn’t load your posts"
+      [message]="errorMessage()!"
+      (retry)="retry()"
+    />
+  } @else if (filteredPosts().length === 0) {
+    <app-empty-state
+      title="No posts in this view"
+      message="Create a draft to get started, or switch tabs to see other posts."
+    >
+      <a routerLink="/posts/new" class="btn btn-primary">Write a post</a>
+    </app-empty-state>
+  } @else {
+    <ul class="post-table">
+      @for (post of filteredPosts(); track post.id) {
+        <li class="post-row surface-card" [class.has-thumb]="!!post.coverImage">
+          @if (post.coverImage; as cover) {
+            <a class="thumb" [routerLink]="['/posts', post.id]" [attr.aria-label]="post.title">
+              <img [src]="cover.imageUrl | imageSrc" alt="" />
+            </a>
+          }
+          <div class="info">
+            <div class="title-row">
+              <h2>
+                <a [routerLink]="['/posts', post.id]">{{ post.title }}</a>
+              </h2>
+              <span class="status" [class.published]="post.status === 'PUBLISHED'">
+                {{ post.status === 'DRAFT' ? 'Draft' : 'Published' }}
+              </span>
+            </div>
+            <p>{{ post.content | excerpt: 140 }}</p>
+            <div class="meta">
+              <span>{{ post.categoryName || 'Uncategorized' }}</span>
+              <span>{{ post.updatedAt | date: 'mediumDate' }}</span>
+            </div>
+          </div>
+
+          <div class="row-actions">
+            <a class="btn btn-ghost btn-sm" [routerLink]="['/posts', post.id]">
+              <lucide-icon [img]="viewIcon" [size]="14" aria-hidden="true" />
+              View
+            </a>
+            <a class="btn btn-secondary btn-sm" [routerLink]="['/posts', post.id, 'edit']">
+              <lucide-icon [img]="editIcon" [size]="14" aria-hidden="true" />
+              Edit
+            </a>
+
+            @if (post.status === 'DRAFT') {
+              <button
+                type="button"
+                class="btn btn-primary btn-sm"
+                [disabled]="busyId() === post.id"
+                (click)="publish(post.id)"
+              >
+                <lucide-icon [img]="publishIcon" [size]="14" aria-hidden="true" />
+                Publish
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                [disabled]="busyId() === post.id"
+                (click)="unpublish(post.id)"
+              >
+                <lucide-icon [img]="unpublishIcon" [size]="14" aria-hidden="true" />
+                Unpublish
+              </button>
+            }
+
+            <button
+              type="button"
+              class="btn btn-danger btn-sm"
+              [disabled]="busyId() === post.id"
+              (click)="requestDelete(post.id)"
+            >
+              <lucide-icon [img]="deleteIcon" [size]="14" aria-hidden="true" />
+              Delete
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+<app-confirmation-dialog
+  [open]="confirmOpen()"
+  title="Delete post?"
+  message="This post will be permanently deleted."
+  confirmLabel="Delete"
+  (confirm)="confirmDelete()"
+  (cancel)="cancelDelete()"
+/>

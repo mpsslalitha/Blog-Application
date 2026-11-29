@@ -1,0 +1,102 @@
+<div class="assistant">
+  <button
+    type="button"
+    class="ai-trigger"
+    [class.open]="menuOpen()"
+    [disabled]="busy()"
+    [attr.aria-expanded]="menuOpen()"
+    aria-haspopup="menu"
+    (click)="toggleMenu()"
+  >
+    @if (busy()) {
+      <span class="spinner" aria-hidden="true"></span>
+      Writing…
+    } @else {
+      AI
+    }
+  </button>
+
+  @if (menuOpen()) {
+    <div class="menu" role="menu" aria-label="Writing assistant">
+      <p class="menu-label">Selected text</p>
+      @for (action of selectionActions; track action.operation) {
+        <button type="button" role="menuitem" (click)="runSelection(action.operation)">
+          {{ action.label }}
+        </button>
+      }
+      <p class="menu-label">Whole article</p>
+      <button type="button" role="menuitem" (click)="runArticle('TITLE')">Generate title</button>
+      <button type="button" role="menuitem" (click)="runArticle('SUMMARY')">Generate summary</button>
+      <button type="button" role="menuitem" (click)="runArticle('TAGS')">Generate tags</button>
+    </div>
+  }
+
+  @if (notice()) {
+    <p class="notice" role="status">{{ notice() }}</p>
+  }
+
+  @if (error()) {
+    <div class="preview error-panel" role="alert">
+      <p>{{ error() }}</p>
+      <div class="actions">
+        <button type="button" class="btn btn-secondary btn-sm" [disabled]="busy()" (click)="retry()">Retry</button>
+        <button type="button" class="btn btn-ghost btn-sm" (click)="cancel()">Dismiss</button>
+      </div>
+    </div>
+  }
+
+  @if (previewKind(); as kind) {
+    <section class="preview" aria-live="polite">
+      <p class="preview-title">
+        @switch (kind) {
+          @case ('title') { Suggested title }
+          @case ('summary') { Suggested summary }
+          @case ('tags') { Suggested tags }
+          @default { Suggested revision }
+        }
+      </p>
+
+      @if (kind === 'tags') {
+        <div class="chips" role="group" aria-label="Suggested tags">
+          @for (tag of suggestedTags(); track tag.name) {
+            <button
+              type="button"
+              class="chip"
+              [class.selected]="tag.selected"
+              [disabled]="!tag.available"
+              [attr.aria-pressed]="tag.selected"
+              (click)="toggleTag(tag.name)"
+            >
+              {{ tag.name }}
+            </button>
+          }
+        </div>
+        <p class="hint">Selected tags are added to the ones you already chose. Suggestions that are not in the tag list stay disabled.</p>
+        <div class="actions">
+          <button type="button" class="btn btn-primary btn-sm" (click)="addSelectedTags()">Add selected tags</button>
+          <button type="button" class="btn btn-ghost btn-sm" (click)="cancel()">Cancel</button>
+        </div>
+      } @else {
+        <label class="sr-only" for="ai-draft">
+          @switch (kind) {
+            @case ('title') { Suggested title }
+            @case ('summary') { Suggested summary }
+            @default { Suggested revision }
+          }
+        </label>
+        <textarea id="ai-draft" [ngModel]="draft()" (ngModelChange)="draft.set($event)" rows="5"></textarea>
+        <div class="actions">
+          @if (kind === 'summary') {
+            <button type="button" class="btn btn-primary btn-sm" (click)="insertSummary()">Insert</button>
+            <button type="button" class="btn btn-secondary btn-sm" (click)="copySummary()">
+              {{ copied() ? 'Copied' : 'Copy' }}
+            </button>
+          } @else {
+            <button type="button" class="btn btn-primary btn-sm" (click)="accept()">Accept</button>
+          }
+          <button type="button" class="btn btn-ghost btn-sm" (click)="cancel()">Cancel</button>
+        </div>
+      }
+    </section>
+  }
+</div>

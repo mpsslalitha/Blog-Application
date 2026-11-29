@@ -1,0 +1,65 @@
+<section class="container page-shell writer">
+  <div class="writer-top">
+    <div class="page-header">
+      <h1>Edit post</h1>
+      <p>Update the story, manage images, then save or change visibility.</p>
+    </div>
+    <a routerLink="/posts/mine" class="btn btn-ghost btn-sm back-link">My posts</a>
+  </div>
+
+  @if (loading()) {
+    <app-loading-spinner label="Loading post" [block]="true" />
+  } @else if (errorMessage()) {
+    <app-error-state
+      title="Unable to edit post"
+      [message]="errorMessage()!"
+      (retry)="retry()"
+    />
+  } @else if (post()) {
+    <div class="writer-shell">
+      <div class="editor-panel surface-card">
+        <app-post-editor
+          [categories]="categories()"
+          [tags]="tags()"
+          [initialValue]="initialValue()"
+          [submitting]="submitting()"
+          [coverImage]="post()!.coverImage ?? null"
+          [uploadInline]="uploadInline"
+          [uploadCover]="uploadCover"
+          [clearCoverRequest]="clearCover"
+          [assignCover]="assignCover"
+        />
+      </div>
+
+      <div class="action-bar surface-card">
+        <div class="action-copy">
+          <p class="action-title">
+            Status:
+            <strong>{{ post()!.status === 'DRAFT' ? 'Draft' : 'Published' }}</strong>
+          </p>
+          <p class="action-hint">Save your changes, or update visibility.</p>
+        </div>
+        <div class="action-buttons">
+          <a class="btn btn-ghost" [routerLink]="['/posts', post()!.id]">View</a>
+          <button type="button" class="btn btn-secondary" [disabled]="submitting()" (click)="save()">
+            {{ saveLabel() }}
+          </button>
+          @if (isDraft()) {
+            <button type="button" class="btn btn-primary" [disabled]="submitting()" (click)="publish()">
+              {{ publishLabel() }}
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="btn btn-secondary"
+              [disabled]="submitting()"
+              (click)="unpublish()"
+            >
+              {{ submitting() ? 'Updating…' : 'Unpublish' }}
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</section>

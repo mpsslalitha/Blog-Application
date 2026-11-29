@@ -1,0 +1,129 @@
+<section class="page-shell admin-page">
+  <div class="page-header">
+    <h1>Categories</h1>
+    <p>Create and manage the category taxonomy used by posts.</p>
+  </div>
+
+  <form class="composer surface-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="composer-title">
+      <h2>{{ editingId() == null ? 'Add category' : 'Edit category' }}</h2>
+      @if (editingId() != null) {
+        <button type="button" class="btn btn-ghost btn-sm" (click)="cancelEdit()">Cancel edit</button>
+      }
+    </div>
+
+    <div class="composer-grid">
+      <div class="form-field">
+        <label class="form-label" for="category-name">Name</label>
+        <input
+          id="category-name"
+          class="form-control"
+          type="text"
+          formControlName="name"
+          maxlength="100"
+          placeholder="e.g. Technology"
+          [class.is-invalid]="name.touched && name.invalid"
+        />
+        @if (name.touched && name.hasError('required')) {
+          <p class="form-error">Name is required.</p>
+        }
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="category-slug">Slug</label>
+        <input
+          id="category-slug"
+          class="form-control"
+          type="text"
+          formControlName="slug"
+          maxlength="120"
+          placeholder="technology"
+          (input)="onSlugInput()"
+          [class.is-invalid]="slug.touched && slug.invalid"
+        />
+        @if (slug.touched && slug.hasError('required')) {
+          <p class="form-error">Slug is required.</p>
+        }
+      </div>
+
+      <div class="composer-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          <lucide-icon [img]="plusIcon" [size]="16" aria-hidden="true" />
+          {{ saving() ? 'Saving…' : editingId() == null ? 'Add' : 'Save' }}
+        </button>
+      </div>
+    </div>
+  </form>
+
+  <div class="table-panel surface-card">
+    <div class="table-head">
+      <h2>All categories</h2>
+      <span class="count">{{ categories().length }}</span>
+    </div>
+
+    @if (loading()) {
+      <app-loading-spinner label="Loading categories" />
+    } @else if (errorMessage()) {
+      <app-error-state
+        title="Unable to load categories"
+        [message]="errorMessage()!"
+        (retry)="retry()"
+      />
+    } @else if (categories().length === 0) {
+      <app-empty-state
+        title="No categories yet"
+        message="Add your first category using the form above."
+      />
+    } @else {
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Slug</th>
+              <th scope="col" class="actions-col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (category of categories(); track category.id) {
+              <tr [class.is-editing]="editingId() === category.id">
+                <td class="name-cell">{{ category.name }}</td>
+                <td class="slug-cell">{{ category.slug }}</td>
+                <td class="actions-col">
+                  <div class="row-actions">
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-sm"
+                      (click)="startEdit(category)"
+                    >
+                      <lucide-icon [img]="editIcon" [size]="14" aria-hidden="true" />
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-danger btn-sm"
+                      [disabled]="saving()"
+                      (click)="requestDelete(category.id)"
+                    >
+                      <lucide-icon [img]="deleteIcon" [size]="14" aria-hidden="true" />
+                      Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</section>
+
+<app-confirmation-dialog
+  [open]="confirmOpen()"
+  title="Delete category?"
+  message="This category will be permanently removed."
+  confirmLabel="Delete"
+  (confirm)="confirmDelete()"
+  (cancel)="cancelDelete()"
+/>

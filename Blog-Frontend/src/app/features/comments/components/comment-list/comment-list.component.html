@@ -1,0 +1,54 @@
+@if (comments().length === 0) {
+  <p class="empty">No comments yet. Be the first to respond.</p>
+} @else {
+  <ul class="comment-list">
+    @for (comment of comments(); track comment.commentId) {
+      <li class="comment surface-card">
+        <div class="header">
+          <div>
+            <p class="author">{{ comment.authorName }}</p>
+            <time [attr.datetime]="comment.createdAt">
+              {{ comment.createdAt | date: 'medium' }}
+            </time>
+          </div>
+
+          @if (canManage(comment)) {
+            <div class="actions">
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm"
+                [disabled]="busyCommentId() === comment.commentId"
+                (click)="startEdit(comment)"
+              >
+                <lucide-icon [img]="editIcon" [size]="14" aria-hidden="true" />
+                Edit
+              </button>
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm danger"
+                [disabled]="busyCommentId() === comment.commentId"
+                (click)="remove.emit(comment.commentId)"
+              >
+                <lucide-icon [img]="deleteIcon" [size]="14" aria-hidden="true" />
+                Delete
+              </button>
+            </div>
+          }
+        </div>
+
+        @if (editingId() === comment.commentId) {
+          <app-comment-form
+            [initialContent]="comment.content"
+            submitLabel="Save comment"
+            [submitting]="busyCommentId() === comment.commentId"
+            [autofocus]="true"
+            (submitted)="saveEdit(comment.commentId, $event)"
+            (cancelled)="cancelEdit()"
+          />
+        } @else {
+          <p class="body">{{ comment.content }}</p>
+        }
+      </li>
+    }
+  </ul>
+}

@@ -1,0 +1,125 @@
+<section class="page-shell admin-page">
+  <div class="page-header">
+    <h1>Tags</h1>
+    <p>Create and manage reusable tags for discovery.</p>
+  </div>
+
+  <form class="composer surface-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="composer-title">
+      <h2>{{ editingId() == null ? 'Add tag' : 'Edit tag' }}</h2>
+      @if (editingId() != null) {
+        <button type="button" class="btn btn-ghost btn-sm" (click)="cancelEdit()">Cancel edit</button>
+      }
+    </div>
+
+    <div class="composer-grid">
+      <div class="form-field">
+        <label class="form-label" for="tag-name">Name</label>
+        <input
+          id="tag-name"
+          class="form-control"
+          type="text"
+          formControlName="name"
+          maxlength="50"
+          placeholder="e.g. Java"
+          [class.is-invalid]="name.touched && name.invalid"
+        />
+        @if (name.touched && name.hasError('required')) {
+          <p class="form-error">Name is required.</p>
+        }
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="tag-slug">Slug</label>
+        <input
+          id="tag-slug"
+          class="form-control"
+          type="text"
+          formControlName="slug"
+          maxlength="60"
+          placeholder="java"
+          (input)="onSlugInput()"
+          [class.is-invalid]="slug.touched && slug.invalid"
+        />
+        @if (slug.touched && slug.hasError('required')) {
+          <p class="form-error">Slug is required.</p>
+        }
+      </div>
+
+      <div class="composer-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          <lucide-icon [img]="plusIcon" [size]="16" aria-hidden="true" />
+          {{ saving() ? 'Saving…' : editingId() == null ? 'Add' : 'Save' }}
+        </button>
+      </div>
+    </div>
+  </form>
+
+  <div class="table-panel surface-card">
+    <div class="table-head">
+      <h2>All tags</h2>
+      <span class="count">{{ tags().length }}</span>
+    </div>
+
+    @if (loading()) {
+      <app-loading-spinner label="Loading tags" />
+    } @else if (errorMessage()) {
+      <app-error-state
+        title="Unable to load tags"
+        [message]="errorMessage()!"
+        (retry)="retry()"
+      />
+    } @else if (tags().length === 0) {
+      <app-empty-state
+        title="No tags yet"
+        message="Add your first tag using the form above."
+      />
+    } @else {
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Slug</th>
+              <th scope="col" class="actions-col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (tag of tags(); track tag.id) {
+              <tr [class.is-editing]="editingId() === tag.id">
+                <td class="name-cell">{{ tag.name }}</td>
+                <td class="slug-cell">{{ tag.slug }}</td>
+                <td class="actions-col">
+                  <div class="row-actions">
+                    <button type="button" class="btn btn-secondary btn-sm" (click)="startEdit(tag)">
+                      <lucide-icon [img]="editIcon" [size]="14" aria-hidden="true" />
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-danger btn-sm"
+                      [disabled]="saving()"
+                      (click)="requestDelete(tag.id)"
+                    >
+                      <lucide-icon [img]="deleteIcon" [size]="14" aria-hidden="true" />
+                      Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</section>
+
+<app-confirmation-dialog
+  [open]="confirmOpen()"
+  title="Delete tag?"
+  message="This tag will be permanently removed."
+  confirmLabel="Delete"
+  (confirm)="confirmDelete()"
+  (cancel)="cancelDelete()"
+/>

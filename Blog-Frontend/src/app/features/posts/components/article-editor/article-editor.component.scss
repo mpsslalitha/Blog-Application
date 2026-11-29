@@ -1,0 +1,133 @@
+.editor {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.toolbar,
+.image-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  align-items: center;
+}
+
+.toolbar button,
+.image-tools button {
+  min-height: 2rem;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid transparent;
+  border-radius: var(--bs-radius-sm);
+  background: transparent;
+  color: var(--bs-color-text);
+  font: inherit;
+  font-size: var(--bs-text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toolbar button:hover,
+.image-tools button:hover,
+.toolbar button.active {
+  background: var(--bs-color-primary-soft);
+  color: var(--bs-color-primary);
+}
+
+.toolbar button:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.divider {
+  width: 1px;
+  height: 1.1rem;
+  margin-inline: 0.15rem;
+  background: var(--bs-color-border);
+}
+
+.under {
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+
+.link-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.link-row input {
+  flex: 1 1 14rem;
+}
+
+.surface {
+  min-height: 18rem;
+  padding: 0.35rem 0.1rem 0.8rem;
+}
+
+:host ::ng-deep .article-surface {
+  min-height: 16rem;
+  outline: none;
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+:host ::ng-deep .article-surface > * + * {
+  margin-top: 0.85rem;
+}
+
+:host ::ng-deep .article-surface p.is-editor-empty:first-child::before {
+  color: var(--bs-color-text-muted);
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+:host ::ng-deep .article-surface h1,
+:host ::ng-deep .article-surface h2,
+:host ::ng-deep .article-surface h3 {
+  font-family: var(--bs-font-display);
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+}
+
+:host ::ng-deep .article-surface blockquote {
+  margin-left: 0;
+  padding-left: 0.9rem;
+  border-left: 3px solid var(--bs-color-primary);
+  color: var(--bs-color-text-muted);
+}
+
+:host ::ng-deep .article-surface img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--bs-radius-md);
+}
+
+:host ::ng-deep .article-surface img[data-width='40'] {
+  width: min(100%, 40%);
+}
+
+:host ::ng-deep .article-surface img[data-width='70'] {
+  width: min(100%, 70%);
+}
+
+:host ::ng-deep .article-surface img[data-width='100'] {
+  width: 100%;
+}
+
+:host ::ng-deep .article-surface img.ProseMirror-selectednode {
+  outline: 2px solid var(--bs-color-primary);
+  outline-offset: 3px;
+}
+
+.status {
+  color: var(--bs-color-danger);
+  font-size: var(--bs-text-sm);
+}
+
+.editor.is-busy .surface {
+  opacity: 0.72;
+}

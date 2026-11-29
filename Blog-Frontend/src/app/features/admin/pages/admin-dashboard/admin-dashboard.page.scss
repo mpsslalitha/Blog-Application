@@ -1,0 +1,43 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.85rem;
+}
+
+.tile {
+  display: grid;
+  gap: 0.4rem;
+  padding: 1rem 1.1rem;
+  color: inherit;
+  transition:
+    border-color var(--bs-transition),
+    box-shadow var(--bs-transition),
+    transform var(--bs-transition);
+}
+
+.tile:hover {
+  border-color: color-mix(in srgb, var(--bs-color-primary) 35%, var(--bs-color-border));
+  box-shadow: var(--bs-shadow-md);
+  transform: translateY(-1px);
+  color: inherit;
+}
+
+.count {
+  font-family: var(--bs-font-display);
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: var(--bs-color-primary);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+h2 {
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+}
+
+p:not(.count) {
+  color: var(--bs-color-text-muted);
+  font-size: var(--bs-text-sm);
+  line-height: 1.45;
+}

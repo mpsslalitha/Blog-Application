@@ -1,0 +1,55 @@
+<article class="post-card surface-card">
+  @if (post().coverImage; as cover) {
+    <a class="cover" [routerLink]="['/posts', post().id]" [attr.aria-label]="post().title">
+      <img [src]="cover.imageUrl | imageSrc" alt="" />
+    </a>
+  }
+  <div class="meta-row">
+    @if (post().categoryName && post().categoryId != null) {
+      <a
+        class="pill"
+        [routerLink]="['/']"
+        [queryParams]="{ categoryId: post().categoryId }"
+        [attr.aria-label]="'Filter by category ' + post().categoryName"
+      >
+        {{ post().categoryName }}
+      </a>
+    } @else if (post().categoryName) {
+      <span class="pill">{{ post().categoryName }}</span>
+    }
+    <span class="muted">{{ post().content | readingTime }}</span>
+  </div>
+
+  <h3>
+    <a [routerLink]="['/posts', post().id]">{{ post().title }}</a>
+  </h3>
+
+  <p class="excerpt">{{ post().content | excerpt: 180 }}</p>
+
+  <div class="footer">
+    <div class="author-block">
+      <span class="author">{{ post().authorName }}</span>
+      @if (post().publishedAt) {
+        <time [attr.datetime]="post().publishedAt">
+          {{ post().publishedAt | date: 'mediumDate' }}
+        </time>
+      }
+    </div>
+
+    @if (post().tags.length) {
+      <ul class="tags">
+        @for (tag of post().tags; track tag.id) {
+          <li>
+            <a
+              [routerLink]="['/']"
+              [queryParams]="{ tagId: tag.id }"
+              [attr.aria-label]="'Filter by tag ' + tag.name"
+            >
+              {{ tag.name }}
+            </a>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+</article>

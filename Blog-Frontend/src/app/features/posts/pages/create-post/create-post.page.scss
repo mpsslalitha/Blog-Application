@@ -1,0 +1,86 @@
+.writer {
+  max-width: 52rem;
+  margin-inline: auto;
+}
+
+.writer-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.writer-top .page-header {
+  margin-bottom: 0;
+}
+
+.back-link {
+  margin-top: 0.2rem;
+}
+
+.writer-shell {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.editor-panel {
+  padding: 1.15rem 1.2rem 1.25rem;
+}
+
+.action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.85rem 1rem;
+  padding: 0.9rem 1.1rem;
+  position: sticky;
+  bottom: 0.75rem;
+  z-index: 5;
+  backdrop-filter: blur(10px);
+  background: color-mix(in srgb, var(--bs-color-surface) 92%, transparent);
+}
+
+.action-copy {
+  display: grid;
+  gap: 0.2rem;
+  min-width: min(100%, 16rem);
+}
+
+.action-title {
+  font-weight: 700;
+  font-size: var(--bs-text-sm);
+}
+
+.action-hint {
+  color: var(--bs-color-text-muted);
+  font-size: var(--bs-text-xs);
+  line-height: 1.4;
+}
+
+.action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+@media (max-width: 640px) {
+  .editor-panel {
+    padding: 0.95rem;
+  }
+
+  .action-bar {
+    position: static;
+  }
+
+  .action-buttons {
+    width: 100%;
+  }
+
+  .action-buttons .btn {
+    flex: 1 1 auto;
+  }
+}

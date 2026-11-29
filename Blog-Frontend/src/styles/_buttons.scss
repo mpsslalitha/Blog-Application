@@ -1,0 +1,94 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--bs-space-2);
+  min-height: 2.625rem;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid transparent;
+  border-radius: var(--bs-radius-md);
+  font-weight: 600;
+  font-size: var(--bs-text-sm);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color var(--bs-transition),
+    border-color var(--bs-transition),
+    color var(--bs-transition),
+    box-shadow var(--bs-transition),
+    transform var(--bs-transition);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+.btn:not(:disabled):active {
+  transform: translateY(0);
+}
+
+.btn-primary {
+  background: var(--bs-color-primary);
+  color: var(--bs-color-text-inverse);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--bs-color-primary) 35%, transparent);
+}
+
+.btn-primary:not(:disabled):hover {
+  background: var(--bs-color-primary-hover);
+  color: var(--bs-color-text-inverse);
+}
+
+.btn-secondary {
+  background: var(--bs-color-surface);
+  color: var(--bs-color-text);
+  border-color: var(--bs-color-border-strong);
+}
+
+.btn-secondary:not(:disabled):hover {
+  background: var(--bs-color-primary-soft);
+  border-color: color-mix(in srgb, var(--bs-color-primary) 35%, var(--bs-color-border));
+  color: var(--bs-color-primary);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--bs-color-text);
+}
+
+.btn-ghost:not(:disabled):hover {
+  background: var(--bs-color-primary-soft);
+  color: var(--bs-color-primary);
+}
+
+.btn-danger {
+  background: var(--bs-color-danger);
+  color: #fff;
+}
+
+.btn-danger:not(:disabled):hover {
+  filter: brightness(0.96);
+  color: #fff;
+}
+
+.btn-sm {
+  min-height: 2.125rem;
+  padding: 0.4rem 0.8rem;
+  font-size: var(--bs-text-xs);
+}
+
+.btn-icon {
+  width: 2.625rem;
+  padding-inline: 0;
+}
+
+.btn-sm.btn-icon {
+  width: 2.125rem;
+}

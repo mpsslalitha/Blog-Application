@@ -1,0 +1,8 @@
+@if (html(); as markup) {
+  <div class="article-body" [innerHTML]="markup"></div>
+} @else if (content()) {
+  <div class="article-body plain">{{ content() }}</div>
+}
+@if (plainImages(); as markup) {
+  <div class="article-body" [innerHTML]="markup"></div>
+}

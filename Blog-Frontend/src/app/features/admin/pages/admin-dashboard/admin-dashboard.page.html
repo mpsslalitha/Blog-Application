@@ -1,0 +1,29 @@
+<section class="page-shell stack-md">
+  <div class="page-header">
+    <h1>Admin overview</h1>
+    <p>Manage BlogSphere taxonomy. Counts reflect live API data only.</p>
+  </div>
+
+  @if (loading()) {
+    <app-loading-spinner label="Loading overview" />
+  } @else if (errorMessage()) {
+    <app-error-state
+      title="Unable to load overview"
+      [message]="errorMessage()!"
+      (retry)="retry()"
+    />
+  } @else {
+    <div class="grid">
+      <a routerLink="/admin/categories" class="surface-card tile">
+        <p class="count">{{ categoryCount() }}</p>
+        <h2>Categories</h2>
+        <p>Create, update, and remove post categories.</p>
+      </a>
+      <a routerLink="/admin/tags" class="surface-card tile">
+        <p class="count">{{ tagCount() }}</p>
+        <h2>Tags</h2>
+        <p>Create, update, and remove post tags.</p>
+      </a>
+    </div>
+  }
+</section>

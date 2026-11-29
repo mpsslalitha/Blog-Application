@@ -1,0 +1,86 @@
+<header class="navbar">
+  <div class="container navbar-inner">
+    <a routerLink="/" class="brand" (click)="closeMobile()">
+      <span class="brand-mark" aria-hidden="true">B</span>
+      <span class="brand-text">BlogSphere</span>
+    </a>
+
+    <nav class="nav-links desktop" aria-label="Primary">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+      @if (isAuthenticated()) {
+        <a routerLink="/posts/mine" routerLinkActive="active">My Posts</a>
+        <a routerLink="/posts/new" routerLinkActive="active">Write</a>
+      }
+      @if (isAdmin()) {
+        <a routerLink="/admin" routerLinkActive="active">Admin</a>
+      }
+    </nav>
+
+    <div class="actions desktop">
+      <a routerLink="/" fragment="search" class="btn btn-ghost btn-icon" aria-label="Search posts">
+        <lucide-icon [img]="searchIcon" [size]="18" aria-hidden="true" />
+      </a>
+
+      <button
+        type="button"
+        class="btn btn-ghost btn-icon"
+        [attr.aria-label]="themeService.theme() === 'light' ? 'Switch to dark theme' : 'Switch to light theme'"
+        (click)="themeService.toggle()"
+      >
+        <lucide-icon
+          [img]="themeService.theme() === 'light' ? moonIcon : sunIcon"
+          [size]="18"
+          aria-hidden="true"
+        />
+      </button>
+
+      @if (!isAuthenticated()) {
+        <a routerLink="/auth/login" class="btn btn-secondary btn-sm">Log in</a>
+        <a routerLink="/auth/register" class="btn btn-primary btn-sm">Register</a>
+      } @else {
+        <a routerLink="/posts/new" class="btn btn-primary btn-sm">
+          <lucide-icon [img]="writeIcon" [size]="16" aria-hidden="true" />
+          New post
+        </a>
+        <span class="user-chip" [attr.title]="userName() || 'Account'">{{ userName() || 'Account' }}</span>
+        <button type="button" class="btn btn-ghost btn-sm" (click)="logout()">
+          <lucide-icon [img]="logoutIcon" [size]="16" aria-hidden="true" />
+          Log out
+        </button>
+      }
+    </div>
+
+    <button
+      type="button"
+      class="btn btn-ghost btn-icon mobile-toggle"
+      [attr.aria-expanded]="mobileOpen()"
+      aria-controls="mobile-nav"
+      aria-label="Toggle navigation menu"
+      (click)="toggleMobile()"
+    >
+      <lucide-icon [img]="mobileOpen() ? closeIcon : menuIcon" [size]="20" aria-hidden="true" />
+    </button>
+  </div>
+
+  @if (mobileOpen()) {
+    <div id="mobile-nav" class="mobile-panel container">
+      <a routerLink="/" (click)="closeMobile()">Home</a>
+      @if (isAuthenticated()) {
+        <a routerLink="/posts/mine" (click)="closeMobile()">My Posts</a>
+        <a routerLink="/posts/new" (click)="closeMobile()">Write</a>
+      }
+      @if (isAdmin()) {
+        <a routerLink="/admin" (click)="closeMobile()">Admin</a>
+      }
+      @if (!isAuthenticated()) {
+        <a routerLink="/auth/login" (click)="closeMobile()">Log in</a>
+        <a routerLink="/auth/register" (click)="closeMobile()">Register</a>
+      } @else {
+        <button type="button" class="btn btn-secondary" (click)="logout()">Log out</button>
+      }
+      <button type="button" class="btn btn-secondary" (click)="themeService.toggle(); closeMobile()">
+        Toggle theme
+      </button>
+    </div>
+  }
+</header>

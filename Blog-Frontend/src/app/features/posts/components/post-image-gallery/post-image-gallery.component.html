@@ -1,0 +1,99 @@
+@if (loadError()) {
+  <div class="state" role="alert">
+    <p>{{ loadError() }}</p>
+    <button type="button" class="btn btn-secondary btn-sm" (click)="retry.emit()">Try again</button>
+  </div>
+} @else if (items().length) {
+  <section class="gallery" aria-labelledby="post-gallery-heading">
+    <div class="gallery-head">
+      <h2 id="post-gallery-heading">Gallery</h2>
+      <p>{{ items().length }} {{ items().length === 1 ? 'photo' : 'photos' }}</p>
+    </div>
+
+    @if (actionError()) {
+      <p class="form-error" role="alert">{{ actionError() }}</p>
+    }
+
+    <ul class="grid" [class.single]="items().length === 1">
+      @for (image of items(); track image.imageId; let index = $index) {
+        <li class="shot">
+          <button type="button" class="open" (click)="open(index)">
+            @if (isBroken(image.imageId)) {
+              <span class="fallback">{{ image.fileName }}</span>
+            } @else {
+              <img
+                [src]="imageSrc(image)"
+                [alt]="image.fileName"
+                loading="lazy"
+                (error)="markBroken(image.imageId)"
+              />
+            }
+          </button>
+          @if (canDelete()) {
+            <button
+              type="button"
+              class="delete"
+              [disabled]="deletingId() === image.imageId"
+              [attr.aria-label]="'Delete ' + image.fileName"
+              (click)="requestDelete(image)"
+            >
+              @if (deletingId() === image.imageId) {
+                <span class="mini-spinner" aria-hidden="true"></span>
+              } @else {
+                <lucide-icon [img]="deleteIcon" [size]="14" aria-hidden="true" />
+              }
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+@if (active(); as image) {
+  <div class="lightbox" role="dialog" aria-modal="true" aria-label="Image preview" (click)="closeViewer()">
+    <button
+      #closeButton
+      type="button"
+      class="viewer-btn close"
+      aria-label="Close preview"
+      (click)="closeViewer()"
+    >
+      <lucide-icon [img]="closeIcon" [size]="18" aria-hidden="true" />
+    </button>
+
+    <div class="frame" (click)="$event.stopPropagation()">
+      @if (isBroken(image.imageId)) {
+        <p class="viewer-fallback">{{ image.fileName }} could not be displayed.</p>
+      } @else {
+        <img [src]="imageSrc(image)" [alt]="image.fileName" (error)="markBroken(image.imageId)" />
+      }
+
+      <div class="viewer-bar">
+        @if (items().length > 1) {
+          <button type="button" class="viewer-btn" aria-label="Previous image" (click)="step(-1)">
+            <lucide-icon [img]="previousIcon" [size]="18" aria-hidden="true" />
+          </button>
+        }
+        <p>
+          {{ image.fileName }}
+          <span>· {{ formatSize(image.fileSize) }} · {{ viewerIndex()! + 1 }} / {{ items().length }}</span>
+        </p>
+        @if (items().length > 1) {
+          <button type="button" class="viewer-btn" aria-label="Next image" (click)="step(1)">
+            <lucide-icon [img]="nextIcon" [size]="18" aria-hidden="true" />
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+}
+
+<app-confirmation-dialog
+  [open]="confirmOpen()"
+  title="Delete image?"
+  [message]="confirmMessage()"
+  confirmLabel="Delete"
+  (confirm)="confirmDelete()"
+  (cancel)="cancelDelete()"
+/>

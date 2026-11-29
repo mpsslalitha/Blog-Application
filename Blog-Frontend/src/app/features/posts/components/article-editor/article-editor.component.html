@@ -1,0 +1,74 @@
+<div class="editor" [class.is-busy]="uploading()">
+  <div class="toolbar" role="toolbar" aria-label="Formatting">
+    <button type="button" (click)="undo()" aria-label="Undo">Undo</button>
+    <button type="button" (click)="redo()" aria-label="Redo">Redo</button>
+    <span class="divider" aria-hidden="true"></span>
+    <button type="button" [class.active]="state().h1" (click)="toggleHeading(1)">H1</button>
+    <button type="button" [class.active]="state().h2" (click)="toggleHeading(2)">H2</button>
+    <button type="button" [class.active]="state().h3" (click)="toggleHeading(3)">H3</button>
+    <span class="divider" aria-hidden="true"></span>
+    <button type="button" [class.active]="state().bold" (click)="toggleBold()" aria-label="Bold"><strong>B</strong></button>
+    <button type="button" [class.active]="state().italic" (click)="toggleItalic()" aria-label="Italic"><em>I</em></button>
+    <button type="button" [class.active]="state().underline" (click)="toggleUnderline()" aria-label="Underline"><span class="under">U</span></button>
+    <span class="divider" aria-hidden="true"></span>
+    <button type="button" [class.active]="state().bullet" (click)="toggleBullet()">List</button>
+    <button type="button" [class.active]="state().ordered" (click)="toggleOrdered()">1.</button>
+    <button type="button" [class.active]="state().quote" (click)="toggleQuote()">Quote</button>
+    <button type="button" [class.active]="state().link" (click)="openLink()">Link</button>
+    <button type="button" (click)="chooseImage()" [disabled]="uploading()">Image</button>
+    <span class="divider" aria-hidden="true"></span>
+    <app-ai-assistant
+      [tags]="tags()"
+      [readSelection]="readSelection"
+      [readArticle]="readArticle"
+      [replaceSelection]="replaceSelection"
+      [insertText]="insertText"
+      [releaseSelection]="releaseSelection"
+      (titleAccepted)="titleAccepted.emit($event)"
+      (tagsAccepted)="tagsAccepted.emit($event)"
+    />
+  </div>
+
+  @if (linkOpen()) {
+    <div class="link-row">
+      <label class="sr-only" for="article-link">Link address</label>
+      <input
+        id="article-link"
+        class="form-control"
+        type="url"
+        [value]="linkValue()"
+        (input)="linkValue.set($any($event.target).value)"
+        placeholder="https://"
+        (keydown.enter)="$event.preventDefault(); applyLink()"
+      />
+      <button type="button" class="btn btn-secondary btn-sm" (click)="applyLink()">Apply</button>
+      <button type="button" class="btn btn-ghost btn-sm" (click)="closeLink()">Cancel</button>
+    </div>
+  }
+
+  @if (state().image) {
+    <div class="image-tools" role="group" aria-label="Selected image">
+      <button type="button" (click)="align('left')">Left</button>
+      <button type="button" (click)="align('center')">Center</button>
+      <button type="button" (click)="align('right')">Right</button>
+      <button type="button" (click)="width('40')">Small</button>
+      <button type="button" (click)="width('70')">Medium</button>
+      <button type="button" (click)="width('100')">Full</button>
+      <button type="button" (click)="useSelectedAsCover()">Use as cover</button>
+    </div>
+  }
+
+  <div class="surface" #surface></div>
+
+  @if (status()) {
+    <p class="status" role="status">{{ status() }}</p>
+  }
+
+  <input
+    #fileInput
+    class="sr-only"
+    type="file"
+    accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+    (change)="onFile($event)"
+  />
+</div>

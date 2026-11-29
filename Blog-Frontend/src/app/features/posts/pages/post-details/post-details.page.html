@@ -1,0 +1,145 @@
+<section class="container page-shell">
+  <a routerLink="/" class="back-link">
+    <lucide-icon [img]="backIcon" [size]="16" aria-hidden="true" />
+    Back to posts
+  </a>
+
+  @if (loading()) {
+    <div class="loading-block">
+      <app-loading-spinner label="Loading post" />
+    </div>
+  } @else if (errorMessage()) {
+    <app-error-state
+      title="Post unavailable"
+      [message]="errorMessage()!"
+      (retry)="retry()"
+    />
+  } @else if (!post()) {
+    <app-empty-state
+      title="Post not found"
+      message="This post may have been removed or is not available to you."
+    />
+  } @else {
+    <article class="article">
+      <header class="article-header">
+        <div class="meta-row">
+          @if (post()!.categoryName) {
+            <span class="pill">{{ post()!.categoryName }}</span>
+          }
+          <span class="muted">{{ post()!.content | readingTime }}</span>
+          @if (post()!.status === 'DRAFT') {
+            <span class="status-pill">Draft</span>
+          }
+        </div>
+
+        <h1>{{ post()!.title }}</h1>
+
+        <div class="byline">
+          <span>By {{ post()!.authorName }}</span>
+          @if (post()!.publishedAt) {
+            <time [attr.datetime]="post()!.publishedAt">
+              {{ post()!.publishedAt | date: 'longDate' }}
+            </time>
+          } @else {
+            <span class="muted">Not published yet</span>
+          }
+        </div>
+
+        @if (post()!.tags.length) {
+          <ul class="tags">
+            @for (tag of post()!.tags; track tag.id) {
+              <li>{{ tag.name }}</li>
+            }
+          </ul>
+        }
+
+        @if (isOwner()) {
+          <div class="owner-actions">
+            <a class="btn btn-secondary btn-sm" [routerLink]="['/posts', post()!.id, 'edit']">
+              <lucide-icon [img]="editIcon" [size]="14" aria-hidden="true" />
+              Edit
+            </a>
+
+            @if (post()!.status === 'DRAFT') {
+              <button
+                type="button"
+                class="btn btn-primary btn-sm"
+                [disabled]="actionBusy()"
+                (click)="publish()"
+              >
+                <lucide-icon [img]="publishIcon" [size]="14" aria-hidden="true" />
+                Publish
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                [disabled]="actionBusy()"
+                (click)="unpublish()"
+              >
+                <lucide-icon [img]="unpublishIcon" [size]="14" aria-hidden="true" />
+                Unpublish
+              </button>
+            }
+
+            <button
+              type="button"
+              class="btn btn-danger btn-sm"
+              [disabled]="actionBusy()"
+              (click)="requestDeletePost()"
+            >
+              <lucide-icon [img]="deleteIcon" [size]="14" aria-hidden="true" />
+              Delete
+            </button>
+          </div>
+        }
+      </header>
+
+      @if (post()!.coverImage; as cover) {
+        <figure class="cover">
+          <img [src]="cover.imageUrl | imageSrc" [alt]="cover.fileName || post()!.title" />
+        </figure>
+      }
+
+      <app-article-body [content]="post()!.content" [images]="post()!.images ?? []" />
+    </article>
+
+    <section class="comments surface-card" aria-labelledby="comments-heading">
+      <div class="comments-header">
+        <h2 id="comments-heading">Comments</h2>
+        <p>{{ comments().length }} {{ comments().length === 1 ? 'response' : 'responses' }}</p>
+      </div>
+
+      @if (isAuthenticated()) {
+        <app-comment-form
+          [submitting]="commenting()"
+          (submitted)="addComment($event)"
+        />
+      } @else {
+        <p class="login-hint">
+          <a routerLink="/auth/login" [queryParams]="{ returnUrl: '/posts/' + post()!.id }">
+            Sign in
+          </a>
+          to join the conversation.
+        </p>
+      }
+
+      <app-comment-list
+        [comments]="comments()"
+        [currentUserId]="currentUserId()"
+        [busyCommentId]="busyCommentId()"
+        (edit)="editComment($event)"
+        (remove)="requestDeleteComment($event)"
+      />
+    </section>
+  }
+</section>
+
+<app-confirmation-dialog
+  [open]="confirmOpen()"
+  [title]="confirmTitle()"
+  [message]="confirmMessage()"
+  confirmLabel="Delete"
+  (confirm)="confirmDestructive()"
+  (cancel)="cancelConfirm()"
+/>

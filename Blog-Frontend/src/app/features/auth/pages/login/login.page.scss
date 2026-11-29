@@ -1,0 +1,32 @@
+.auth-shell {
+  display: grid;
+  place-items: center;
+  min-height: calc(100vh - var(--bs-header-height) - 7rem);
+  padding-block: var(--bs-space-4);
+}
+
+.auth-card {
+  width: min(100%, 26rem);
+  padding: 1.25rem 1.35rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.auth-card .page-header {
+  margin-bottom: 0;
+}
+
+.auth-card .page-header h1 {
+  font-size: 1.7rem;
+}
+
+.switch {
+  color: var(--bs-color-text-muted);
+  font-size: var(--bs-text-sm);
+  line-height: 1.45;
+  margin-top: 0.15rem;
+}
+
+.switch a {
+  font-weight: 700;
+}

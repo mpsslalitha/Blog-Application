@@ -1,0 +1,109 @@
+<section class="hero">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="container hero-inner">
+    <p class="eyebrow">BlogSphere</p>
+    <h1>Published stories from the community.</h1>
+    <p class="lede">
+      Browse every published post from the database — search by title, filter by category or tag,
+      and open a piece to read the full story.
+    </p>
+    <div class="hero-actions">
+      <a href="#all-posts" class="btn btn-primary">Browse all posts</a>
+      <a routerLink="/posts/new" class="btn btn-secondary">Write a post</a>
+    </div>
+    @if (!loading() && !errorMessage()) {
+      <p class="hero-stat" aria-live="polite">
+        {{ totalElements() }} published {{ totalElements() === 1 ? 'post' : 'posts' }} available
+      </p>
+    }
+  </div>
+</section>
+
+<section class="container page-shell home-feed">
+  <app-post-filters
+    [categories]="categories()"
+    [tags]="tags()"
+    [filters]="filters()"
+    [hasActiveFilters]="hasActiveFilters()"
+    (titleChange)="onTitleChange($event)"
+    (categoryChange)="onCategoryChange($event)"
+    (tagChange)="onTagChange($event)"
+    (sortChange)="onSortChange($event)"
+    (clearFilters)="onClearFilters()"
+  />
+
+  @if (errorMessage()) {
+    <app-error-state
+      title="Couldn’t load posts"
+      [message]="errorMessage()!"
+      (retry)="retry()"
+    />
+  } @else if (loading()) {
+    <app-skeleton-card [count]="3" />
+  } @else if (posts().length === 0) {
+    <app-empty-state
+      title="No published posts yet"
+      message="When authors publish drafts, they will appear here from the database."
+    >
+      @if (hasActiveFilters()) {
+        <button type="button" class="btn btn-secondary" (click)="onClearFilters()">
+          Clear filters
+        </button>
+      } @else {
+        <a routerLink="/posts/new" class="btn btn-primary">Create the first post</a>
+      }
+    </app-empty-state>
+  } @else {
+    @if (featuredPost(); as featured) {
+      <article class="featured surface-card" [class.has-cover]="!!featured.coverImage">
+        @if (featured.coverImage; as cover) {
+          <a class="featured-media" [routerLink]="['/posts', featured.id]" [attr.aria-label]="featured.title">
+            <img [src]="cover.imageUrl | imageSrc" alt="" />
+          </a>
+        }
+        <div class="featured-copy">
+          <p class="featured-label">Featured</p>
+          <h2>
+            <a [routerLink]="['/posts', featured.id]">{{ featured.title }}</a>
+          </h2>
+          <p class="featured-excerpt">{{ featured.content | excerpt: 220 }}</p>
+          <div class="featured-meta">
+            <span>{{ featured.authorName }}</span>
+            @if (featured.categoryName) {
+              <span>{{ featured.categoryName }}</span>
+            }
+            @if (featured.publishedAt) {
+              <time [attr.datetime]="featured.publishedAt">
+                {{ featured.publishedAt | date: 'mediumDate' }}
+              </time>
+            }
+            <span>{{ featured.content | readingTime }}</span>
+          </div>
+          <a class="btn btn-primary" [routerLink]="['/posts', featured.id]">Read story</a>
+        </div>
+      </article>
+    }
+
+    <div id="all-posts" class="results-header">
+      <div>
+        <h2>{{ featuredPost() && feedPosts().length ? 'More published posts' : 'All published posts' }}</h2>
+        <p>
+          {{ totalElements() }} {{ totalElements() === 1 ? 'post' : 'posts' }} from the database
+          @if (totalPages() > 1) {
+            · page {{ page() + 1 }} of {{ totalPages() }}
+          }
+        </p>
+      </div>
+    </div>
+
+    @if (feedPosts().length > 0 || !featuredPost()) {
+      <app-post-list [posts]="feedPosts().length ? feedPosts() : posts()" />
+    }
+
+    <app-pagination
+      [page]="page()"
+      [totalPages]="totalPages()"
+      (pageChange)="onPageChange($event)"
+    />
+  }
+</section>

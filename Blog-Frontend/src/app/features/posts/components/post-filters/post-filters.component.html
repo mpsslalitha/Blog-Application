@@ -1,0 +1,140 @@
+<section class="filters surface-card" id="search" aria-label="Search and filter posts">
+  <div class="search-row">
+    <label class="sr-only" for="home-search">Search posts by title</label>
+    <div class="search-field">
+      <lucide-icon class="search-icon" [img]="searchIcon" [size]="18" aria-hidden="true" />
+      <input
+        id="home-search"
+        class="form-control search-input"
+        type="search"
+        [ngModel]="filters().title"
+        (ngModelChange)="titleChange.emit($event)"
+        placeholder="Search posts by title…"
+        autocomplete="off"
+      />
+      @if (filters().title.trim()) {
+        <button
+          type="button"
+          class="btn btn-ghost btn-icon btn-sm clear-search"
+          aria-label="Clear search"
+          (click)="titleChange.emit('')"
+        >
+          <lucide-icon [img]="clearIcon" [size]="16" aria-hidden="true" />
+        </button>
+      }
+    </div>
+
+    <label class="sr-only" for="home-sort">Sort posts</label>
+    <div class="sort-field">
+      <lucide-icon class="sort-icon" [img]="sortIcon" [size]="15" aria-hidden="true" />
+      <select
+        id="home-sort"
+        class="form-control sort-select"
+        [ngModel]="filters().sortBy + ':' + filters().direction"
+        (ngModelChange)="onSortSelect($event)"
+      >
+        <option value="publishedAt:DESC">Newest</option>
+        <option value="publishedAt:ASC">Oldest</option>
+        <option value="title:ASC">Title A–Z</option>
+        <option value="title:DESC">Title Z–A</option>
+        <option value="createdAt:DESC">Recently created</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="filter-rows">
+    <div class="filter-row">
+      <span class="row-label" id="category-filters-label">Category</span>
+      <div class="chips-scroll" role="list" aria-labelledby="category-filters-label">
+        <button
+          type="button"
+          class="chip"
+          role="listitem"
+          [class.active]="filters().categoryId === null"
+          (click)="categoryChange.emit(null)"
+        >
+          All
+        </button>
+        @for (category of categories(); track category.id) {
+          <button
+            type="button"
+            class="chip"
+            role="listitem"
+            [class.active]="filters().categoryId === category.id"
+            (click)="categoryChange.emit(category.id)"
+          >
+            {{ category.name }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <span class="row-label" id="tag-filters-label">Tag</span>
+      <div class="chips-scroll" role="list" aria-labelledby="tag-filters-label">
+        <button
+          type="button"
+          class="chip"
+          role="listitem"
+          [class.active]="filters().tagId === null"
+          (click)="tagChange.emit(null)"
+        >
+          All
+        </button>
+        @for (tag of tags(); track tag.id) {
+          <button
+            type="button"
+            class="chip"
+            role="listitem"
+            [class.active]="filters().tagId === tag.id"
+            (click)="tagChange.emit(tag.id)"
+          >
+            {{ tag.name }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  @if (hasActiveFilters()) {
+    <div class="active-bar" aria-live="polite">
+      <div class="active-chips">
+        @if (filters().title.trim()) {
+          <span class="active-chip">
+            “{{ filters().title.trim() }}”
+            <button type="button" class="chip-x" aria-label="Clear title search" (click)="titleChange.emit('')">
+              <lucide-icon [img]="clearIcon" [size]="12" aria-hidden="true" />
+            </button>
+          </span>
+        }
+        @if (selectedCategoryName(); as categoryName) {
+          <span class="active-chip">
+            {{ categoryName }}
+            <button
+              type="button"
+              class="chip-x"
+              aria-label="Clear category filter"
+              (click)="categoryChange.emit(null)"
+            >
+              <lucide-icon [img]="clearIcon" [size]="12" aria-hidden="true" />
+            </button>
+          </span>
+        }
+        @if (selectedTagName(); as tagName) {
+          <span class="active-chip">
+            {{ tagName }}
+            <button type="button" class="chip-x" aria-label="Clear tag filter" (click)="tagChange.emit(null)">
+              <lucide-icon [img]="clearIcon" [size]="12" aria-hidden="true" />
+            </button>
+          </span>
+        }
+        @if (filters().sortBy !== 'publishedAt' || filters().direction !== 'DESC') {
+          <span class="active-chip muted">Custom sort</span>
+        }
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" (click)="clearFilters.emit()">
+        Reset
+      </button>
+    </div>
+  }
+</section>

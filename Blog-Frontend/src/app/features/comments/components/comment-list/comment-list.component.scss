@@ -1,0 +1,52 @@
+.empty {
+  color: var(--bs-color-text-muted);
+  font-size: var(--bs-text-sm);
+}
+
+.comment-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.comment {
+  padding: 1.05rem 1.15rem;
+  display: grid;
+  gap: 0.8rem;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.author {
+  font-weight: 700;
+  font-size: var(--bs-text-sm);
+}
+
+time {
+  color: var(--bs-color-text-muted);
+  font-size: var(--bs-text-xs);
+  display: block;
+  margin-top: 0.15rem;
+}
+
+.actions {
+  display: flex;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.danger {
+  color: var(--bs-color-danger);
+}
+
+.body {
+  white-space: pre-wrap;
+  line-height: var(--bs-leading-relaxed);
+}

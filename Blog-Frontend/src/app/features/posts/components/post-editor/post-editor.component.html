@@ -1,0 +1,202 @@
+<form class="editor" [formGroup]="form" novalidate>
+  <section class="cover" aria-labelledby="cover-label">
+    <div class="cover-copy">
+      <p class="picker-title" id="cover-label">Cover image</p>
+      <p class="picker-subtitle">Optional. Shown on cards and at the top of the article.</p>
+    </div>
+
+    @if (coverPreview(); as preview) {
+      <img class="cover-preview" [src]="preview" alt="Cover preview" />
+    } @else if (shownCover()) {
+      <img class="cover-preview" [src]="shownCover()!.imageUrl | imageSrc" [alt]="shownCover()!.fileName || 'Cover image'" />
+    }
+
+    <div class="cover-actions">
+      <label class="btn btn-secondary btn-sm">
+        {{ shownCover() || coverPreview() ? 'Change cover' : 'Upload cover' }}
+        <input
+          class="sr-only"
+          type="file"
+          accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+          [disabled]="submitting() || coverBusy()"
+          (change)="onCoverFile($event)"
+        />
+      </label>
+      @if (shownCover() || coverPreview()) {
+        <button type="button" class="btn btn-ghost btn-sm" [disabled]="coverBusy()" (click)="removeCover()">
+          Remove cover
+        </button>
+      }
+      @if (coverBusy()) {
+        <span class="form-hint">Uploading cover…</span>
+      }
+    </div>
+    @if (coverError()) {
+      <p class="form-error">{{ coverError() }}</p>
+    }
+  </section>
+
+  <div class="compose">
+    <div class="form-field title-field">
+      <label class="sr-only" for="post-title">Title</label>
+      <input
+        id="post-title"
+        class="form-control title-input"
+        type="text"
+        formControlName="title"
+        maxlength="200"
+        [class.is-invalid]="title.touched && title.invalid"
+        placeholder="Post title"
+      />
+      <div class="meta">
+        <span class="form-hint">{{ titleCount() }}/200</span>
+        @if (title.touched && title.hasError('required')) {
+          <span class="form-error">Title is required.</span>
+        } @else if (title.touched && title.hasError('maxlength')) {
+          <span class="form-error">Title cannot exceed 200 characters.</span>
+        }
+      </div>
+    </div>
+
+    <div class="form-field content-field">
+      <label class="sr-only" for="post-content">Content</label>
+      <app-article-editor
+        id="post-content"
+        formControlName="content"
+        [locked]="submitting()"
+        [uploadImage]="uploadInline()"
+        [tags]="tags()"
+        (imageRemoved)="onImageRemoved($event)"
+        (coverRequested)="onCoverRequested($event)"
+        (titleAccepted)="applySuggestedTitle($event)"
+        (tagsAccepted)="addSuggestedTags($event)"
+      />
+      <div class="meta">
+        <span class="form-hint">{{ contentCount() }} characters</span>
+        @if (content.touched && content.hasError('required')) {
+          <span class="form-error">Content is required.</span>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="details">
+    <p class="details-label">Details</p>
+
+    <section class="picker" aria-labelledby="category-picker-label">
+      <div class="picker-head">
+        <div>
+          <p class="picker-title" id="category-picker-label">Category</p>
+          <p class="picker-subtitle">
+            @if (selectedCategoryName(); as name) {
+              Selected: <strong>{{ name }}</strong>
+            } @else {
+              Choose one category
+            }
+          </p>
+        </div>
+        @if (categoryId.touched && categoryId.hasError('required')) {
+          <p class="form-error">Required</p>
+        }
+      </div>
+
+      @if (!categories().length) {
+        <p class="form-hint">No categories yet. Ask an admin to create one.</p>
+      } @else {
+        @if (categories().length > 6) {
+          <label class="sr-only" for="category-filter">Filter categories</label>
+          <div class="filter-row">
+            <input
+              id="category-filter"
+              class="form-control filter-input"
+              type="search"
+              [ngModel]="categoryQuery()"
+              [ngModelOptions]="{ standalone: true }"
+              (ngModelChange)="onCategoryQuery($event)"
+              placeholder="Filter categories…"
+            />
+            @if (categoryQuery()) {
+              <button type="button" class="btn btn-ghost btn-sm" (click)="clearCategoryQuery()">
+                Clear
+              </button>
+            }
+          </div>
+        }
+
+        <div
+          class="choice-list"
+          role="radiogroup"
+          aria-labelledby="category-picker-label"
+          [class.is-invalid]="categoryId.touched && categoryId.invalid"
+        >
+          @for (category of filteredCategories(); track category.id) {
+            <button
+              type="button"
+              class="choice-chip"
+              role="radio"
+              [attr.aria-checked]="isCategorySelected(category.id)"
+              [class.active]="isCategorySelected(category.id)"
+              [disabled]="submitting()"
+              (click)="selectCategory(category.id)"
+            >
+              {{ category.name }}
+            </button>
+          } @empty {
+            <p class="form-hint empty-filter">No categories match “{{ categoryQuery() }}”.</p>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="picker" aria-labelledby="tag-picker-label">
+      <div class="picker-head">
+        <div>
+          <p class="picker-title" id="tag-picker-label">Tags</p>
+          <p class="picker-subtitle">
+            {{ selectedTagCount() }} selected · optional, pick any that fit
+          </p>
+        </div>
+      </div>
+
+      @if (!tags().length) {
+        <p class="form-hint">No tags available yet.</p>
+      } @else {
+        @if (tags().length > 6) {
+          <label class="sr-only" for="tag-filter">Filter tags</label>
+          <div class="filter-row">
+            <input
+              id="tag-filter"
+              class="form-control filter-input"
+              type="search"
+              [ngModel]="tagQuery()"
+              [ngModelOptions]="{ standalone: true }"
+              (ngModelChange)="onTagQuery($event)"
+              placeholder="Filter tags…"
+            />
+            @if (tagQuery()) {
+              <button type="button" class="btn btn-ghost btn-sm" (click)="clearTagQuery()">
+                Clear
+              </button>
+            }
+          </div>
+        }
+
+        <div class="choice-list" role="group" aria-labelledby="tag-picker-label">
+          @for (tag of filteredTags(); track tag.id) {
+            <label class="choice-chip checkable" [class.active]="isTagSelected(tag.id)">
+              <input
+                type="checkbox"
+                [checked]="isTagSelected(tag.id)"
+                [disabled]="submitting()"
+                (change)="toggleTag(tag.id, $any($event.target).checked)"
+              />
+              <span>{{ tag.name }}</span>
+            </label>
+          } @empty {
+            <p class="form-hint empty-filter">No tags match “{{ tagQuery() }}”.</p>
+          }
+        </div>
+      }
+    </section>
+  </div>
+</form>
